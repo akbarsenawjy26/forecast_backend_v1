@@ -1,11 +1,18 @@
-.PHONY: run-api build-api run-frontend build-frontend install-frontend migrate-up migrate-down migrate-up-docker migrate-down-docker db-shell make-script-exec simulate-telemetry
+.PHONY: run-api build-api run-frontend build-frontend install-frontend migrate-up migrate-down migrate-up-docker migrate-down-docker db-shell make-script-exec simulate-telemetry docker-login docker-build-all docker-push-all
 
 MIGRATIONS_DIR := migrations
-POSTGRES_SERVICE := postgres
-POSTGRES_USER := solar_user
-POSTGRES_DB := solar_db
+POSTGRES_SERVICE := db
+POSTGRES_USER := postgres
+POSTGRES_DB := solar_forecast
 BUILD_GOOS := linux
 BUILD_GOARCH := amd64
+
+# Registry Config
+GHCR_USER := akbarsenawijaya
+GHCR_REPO := solar-forecast
+API_IMAGE := ghcr.io/$(GHCR_USER)/$(GHCR_REPO)-api
+WEB_IMAGE := ghcr.io/$(GHCR_USER)/$(GHCR_REPO)-web
+TAG := latest
 
 run-api:
 	go run ./cmd/api
@@ -43,13 +50,41 @@ db-shell:
 	docker compose exec $(POSTGRES_SERVICE) psql -U $(POSTGRES_USER) -d $(POSTGRES_DB)
 
 run-frontend:
-	cd frontend && npm run dev
+	cd frontend_v2 && pnpm run dev
+
+run-exposed:
+	@echo "Starting backend and frontend on local network..."
+	@export LOCAL_IP=$$(ifconfig | grep 'inet ' | grep -v 127.0.0.1 | awk '{print $$2}' | head -n 1); \
+	export NEXT_PUBLIC_API_URL=http://$$LOCAL_IP:8085; \
+	echo "Access on your phone: http://$$LOCAL_IP:3000"; \
+	cd frontend_v2 && pnpm next start -H 0.0.0.0
 
 build-frontend:
-	cd frontend && npm run build
+	cd frontend_v2 && pnpm run build
 
 install-frontend:
-	cd frontend && npm install
+	cd frontend_v2 && pnpm install
+
+# Docker Registry Operations
+docker-login:
+	@echo "Logging into GitHub Container Registry..."
+	@echo $$CR_PAT | docker login ghcr.io -u $(GHCR_USER) --password-stdin
+
+docker-build-api:
+	docker build -t $(API_IMAGE):$(TAG) .
+
+docker-build-web:
+	docker build -t $(WEB_IMAGE):$(TAG) ./frontend_v2
+
+docker-push-api: docker-build-api
+	docker push $(API_IMAGE):$(TAG)
+
+docker-push-web: docker-build-web
+	docker push $(WEB_IMAGE):$(TAG)
+
+docker-build-all: docker-build-api docker-build-web
+
+docker-push-all: docker-push-api docker-push-web
 
 make-script-exec:
 	chmod +x requests/simulate_telemetry.sh

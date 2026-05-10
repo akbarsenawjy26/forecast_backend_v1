@@ -11,6 +11,20 @@ const outfit = Outfit({
 export const metadata: Metadata = {
   title: "Solar Forecast | Smart Energy Monitoring",
   description: "Next-generation solar energy forecasting and monitoring platform.",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Solar Forecast",
+  },
+};
+
+export const viewport = {
+  themeColor: "#f09235",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: "cover",
 };
 
 import QueryProvider from "@/components/providers/query-provider";

@@ -188,12 +188,12 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex justify-between items-end">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight mb-2">Welcome Back, Akbar</h1>
-          <p className="text-muted-foreground">Here is what&apos;s happening with your energy production today.</p>
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight mb-2">Welcome Back, Akbar</h1>
+          <p className="text-sm text-muted-foreground">Here is what&apos;s happening with your energy production today.</p>
         </div>
-        <div className="text-sm font-bold bg-secondary/10 text-secondary px-4 py-2 rounded-xl">
+        <div className="text-[10px] md:text-sm font-bold bg-secondary/10 text-secondary px-3 md:px-4 py-1.5 md:py-2 rounded-xl border border-secondary/20">
           Live Data Active
         </div>
       </div>
@@ -243,9 +243,73 @@ export default function DashboardPage() {
         ))}
       </div>
 
+      {/* Today's Specific Forecast Highlight */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {(() => {
+          const todayDate = formatDate(new Date());
+          const todayF = history.find((h: any) => h.date.startsWith(todayDate));
+          const todayA = actuals.find((a: any) => a.date.startsWith(todayDate));
+          
+          return (
+            <>
+              <Card className="md:col-span-2 bg-card border-primary/20 relative overflow-hidden">
+                <div className="absolute top-0 right-0 p-4 opacity-5">
+                  <CloudSun className="w-32 h-32 text-primary" />
+                </div>
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+                  <div className="space-y-1">
+                    <p className="text-sm font-bold text-primary uppercase tracking-widest flex items-center gap-2">
+                      <Sparkles className="w-4 h-4" />
+                      Today's AI Forecast
+                    </p>
+                    <h2 className="text-3xl font-black">
+                      {todayF ? todayF.predicted_kwh.toFixed(2) : "0.00"} <span className="text-lg text-muted-foreground">kWh</span>
+                    </h2>
+                    <p className="text-sm text-muted-foreground font-medium">
+                      Expected production based on local weather and profile capacity.
+                    </p>
+                  </div>
+                  <div className="h-16 w-px bg-border hidden md:block" />
+                  <div className="space-y-1">
+                    <p className="text-sm font-bold text-amber-500 uppercase tracking-widest flex items-center gap-2">
+                      <Zap className="w-4 h-4" />
+                      Current Actual
+                    </p>
+                    <h2 className="text-3xl font-black">
+                      {todayA ? todayA.actual_kwh.toFixed(2) : "0.00"} <span className="text-lg text-muted-foreground">kWh</span>
+                    </h2>
+                    <p className="text-sm text-muted-foreground font-medium">
+                      Real-time data synced from your IoT devices.
+                    </p>
+                  </div>
+                </div>
+              </Card>
+
+              <Card className="bg-gradient-to-br from-emerald-500/10 to-teal-500/10 border-emerald-500/20 flex flex-col justify-center p-6">
+                <div className="space-y-4">
+                  <p className="text-xs font-black text-emerald-600 uppercase tracking-widest">Performance Today</p>
+                  <div className="flex items-end gap-2">
+                    <span className="text-4xl font-black text-emerald-700">
+                      {todayF && todayA ? ((todayA.actual_kwh / todayF.predicted_kwh) * 100).toFixed(0) : "0"}%
+                    </span>
+                    <span className="text-sm font-bold text-emerald-600/70 mb-1.5 text-uppercase">of target</span>
+                  </div>
+                  <div className="h-2 w-full bg-emerald-200/50 rounded-full overflow-hidden">
+                    <div 
+                      className="h-full bg-emerald-500 transition-all duration-1000" 
+                      style={{ width: `${todayF && todayA ? Math.min((todayA.actual_kwh / todayF.predicted_kwh) * 100, 100) : 0}%` }}
+                    />
+                  </div>
+                </div>
+              </Card>
+            </>
+          );
+        })()}
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <Card className="lg:col-span-2">
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex flex-col space-y-4 mb-8">
             <div className="flex items-center gap-3">
               <h2 className="text-xl font-bold">Production vs Forecast</h2>
               {isFetchingData && (

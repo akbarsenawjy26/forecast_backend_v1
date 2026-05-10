@@ -34,7 +34,7 @@ const menuItems = [
 export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { isCollapsed, toggleSidebar, isHovered, setIsHovered } = useSidebar();
+  const { isCollapsed, toggleSidebar, isHovered, setIsHovered, isMobileOpen, toggleMobileMenu } = useSidebar();
   const [user, setUser] = useState<any>(null);
 
   useEffect(() => {
@@ -56,14 +56,26 @@ export default function Sidebar() {
   });
 
   return (
-    <aside 
-      onMouseEnter={() => isCollapsed && setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className={cn(
-        "fixed left-6 top-6 bottom-6 bg-card/80 backdrop-blur-xl border border-border rounded-[2.5rem] hidden lg:flex flex-col z-50 shadow-premium transition-all duration-500 ease-in-out",
-        showFull ? "w-64" : "w-20"
+    <>
+      {/* Mobile Overlay */}
+      {isMobileOpen && (
+        <div 
+          className="fixed inset-0 bg-background/80 backdrop-blur-sm z-[60] lg:hidden"
+          onClick={toggleMobileMenu}
+        />
       )}
-    >
+
+      <aside 
+        onMouseEnter={() => isCollapsed && setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        className={cn(
+          "fixed top-6 bottom-6 bg-card/80 backdrop-blur-xl border border-border rounded-[2.5rem] flex flex-col z-[70] shadow-premium transition-all duration-500 ease-in-out",
+          // Mobile state
+          isMobileOpen ? "left-6 w-64" : "-left-full lg:left-6",
+          // Desktop state
+          showFull ? "lg:w-64" : "lg:w-20"
+        )}
+      >
       <div className="p-6 flex items-center justify-between relative min-h-[80px]">
         <Link href="/dashboard" className={cn("flex items-center gap-3 transition-all duration-300", !showFull && "opacity-0 invisible w-0 overflow-hidden")}>
           <div className="flex items-center justify-center min-w-[40px] h-10 rounded-xl bg-primary shadow-premium">
@@ -151,6 +163,7 @@ export default function Sidebar() {
           </button>
         </div>
       </div>
-    </aside>
+      </aside>
+    </>
   );
 }

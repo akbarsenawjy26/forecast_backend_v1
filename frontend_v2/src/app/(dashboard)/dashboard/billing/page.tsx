@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { billingService } from "@/services/billing";
@@ -25,7 +25,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useToast } from "@/components/providers/toast-provider";
 
-export default function PricingPage() {
+function PricingContent() {
   const { showToast } = useToast();
   const searchParams = useSearchParams();
   const [isYearly, setIsYearly] = useState(false);
@@ -494,5 +494,17 @@ export default function PricingPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function PricingPage() {
+  return (
+    <Suspense fallback={
+      <div className="h-full w-full flex items-center justify-center py-20">
+        <Loader2 className="w-10 h-10 text-primary animate-spin" />
+      </div>
+    }>
+      <PricingContent />
+    </Suspense>
   );
 }

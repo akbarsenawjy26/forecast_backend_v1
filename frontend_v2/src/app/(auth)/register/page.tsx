@@ -24,10 +24,10 @@ export default function RegisterPage() {
     try {
       await authService.register(name, email, password);
       setSuccess(true);
-      // Wait a bit then redirect to login or verify-email if implemented
+      // Redirect to verify-email with email param so it's pre-filled
       setTimeout(() => {
-        router.push("/login");
-      }, 3000);
+        router.push(`/verify-email?email=${encodeURIComponent(email)}`);
+      }, 2000);
     } catch (err: any) {
       setError(err.response?.data?.error || "Failed to create account. Please try again.");
     } finally {

@@ -22,7 +22,7 @@ export default function DashboardLayout({
         isCollapsed ? "lg:ml-[8rem]" : "lg:ml-[19rem]"
       )}>
         <Navbar />
-        <main className="p-8 flex-1">
+        <main className="p-4 md:p-8 flex-1">
           {children}
         </main>
       </div>

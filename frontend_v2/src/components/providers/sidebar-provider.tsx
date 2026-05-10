@@ -5,6 +5,8 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 interface SidebarContextType {
   isCollapsed: boolean;
   toggleSidebar: () => void;
+  isMobileOpen: boolean;
+  toggleMobileMenu: () => void;
   isHovered: boolean;
   setIsHovered: (hovered: boolean) => void;
 }
@@ -13,14 +15,26 @@ const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 
 export function SidebarProvider({ children }: { children: React.ReactNode }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
   const toggleSidebar = () => {
     setIsCollapsed(!isCollapsed);
   };
 
+  const toggleMobileMenu = () => {
+    setIsMobileOpen(!isMobileOpen);
+  };
+
   return (
-    <SidebarContext.Provider value={{ isCollapsed, toggleSidebar, isHovered, setIsHovered }}>
+    <SidebarContext.Provider value={{ 
+      isCollapsed, 
+      toggleSidebar, 
+      isMobileOpen, 
+      toggleMobileMenu, 
+      isHovered, 
+      setIsHovered 
+    }}>
       {children}
     </SidebarContext.Provider>
   );
